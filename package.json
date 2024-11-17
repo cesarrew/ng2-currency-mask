@@ -1,64 +1,66 @@
 {
-    "name": "ng2-currency-mask",
-    "version": "13.0.3",
-    "description": "A very simple currency mask directive that allows using a number attribute with the ngModel.",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/cesarrew/ng2-currency-mask.git"
-    },
-    "keywords": [
-        "angular",
-        "currency",
-        "mask",
-        "model",
-        "money",
-        "number"
-    ],
-    "author": "César Mendonça",
-    "license": "MIT",
-    "bugs": {
-        "url": "https://github.com/cesarrew/ng2-currency-mask/issues"
-    },
-    "homepage": "https://github.com/cesarrew/ng2-currency-mask",
-    "scripts": {
-        "build": "ng build",
-        "lint": "ng lint",
-        "ng": "ng",
-        "start": "ng serve",
-        "watch": "ng build --watch --configuration development"
-    },
-    "dependencies": {
-        "@angular/animations": "~13.1.0",
-        "@angular/cdk": "~13.1.1",
-        "@angular/common": "~13.1.0",
-        "@angular/compiler": "~13.1.0",
-        "@angular/core": "~13.1.0",
-        "@angular/forms": "~13.1.0",
-        "@angular/material": "~13.1.1",
-        "@angular/platform-browser": "~13.1.0",
-        "@angular/platform-browser-dynamic": "~13.1.0",
-        "@angular/router": "~13.1.0",
-        "rxjs": "~7.4.0",
-        "tslib": "^2.3.0",
-        "zone.js": "~0.11.4"
-    },
-    "devDependencies": {
-        "@angular-devkit/build-angular": "~13.1.2",
-        "@angular-eslint/builder": "13.0.1",
-        "@angular-eslint/eslint-plugin": "13.0.1",
-        "@angular-eslint/eslint-plugin-template": "13.0.1",
-        "@angular-eslint/schematics": "13.0.1",
-        "@angular-eslint/template-parser": "13.0.1",
-        "@angular/cli": "~13.1.2",
-        "@angular/compiler-cli": "~13.1.0",
-        "@types/node": "^12.11.1",
-        "@typescript-eslint/eslint-plugin": "5.8.0",
-        "@typescript-eslint/parser": "5.8.0",
-        "eslint": "8.5.0",
-        "eslint-config-prettier": "8.3.0",
-        "eslint-plugin-prettier": "4.0.0",
-        "ng-packagr": "^13.0.0",
-        "prettier": "2.5.1",
-        "typescript": "~4.5.2"
-    }
+  "name": "ng2-currency-mask",
+  "version": "13.0.3",
+  "description": "A very simple currency mask directive that allows using a number attribute with the ngModel.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cesarrew/ng2-currency-mask.git"
+  },
+  "keywords": [
+    "angular",
+    "currency",
+    "mask",
+    "model",
+    "money",
+    "number"
+  ],
+  "author": "César Mendonça",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/cesarrew/ng2-currency-mask/issues"
+  },
+  "homepage": "https://github.com/cesarrew/ng2-currency-mask",
+  "scripts": {
+    "build": "ng build ng2-currency-mask",
+    "lint": "ng lint",
+    "ng": "ng",
+    "start": "ng serve",
+    "watch": "ng build --watch --configuration development",
+    "format": "npx prettier . --write"
+  },
+  "dependencies": {
+    "@angular/animations": "~18.2.12",
+    "@angular/cdk": "~18.2.13",
+    "@angular/common": "~18.2.12",
+    "@angular/compiler": "~18.2.12",
+    "@angular/core": "~18.2.12",
+    "@angular/forms": "~18.2.12",
+    "@angular/material": "~18.2.13",
+    "@angular/platform-browser": "~18.2.12",
+    "@angular/platform-browser-dynamic": "~18.2.12",
+    "@angular/router": "~18.2.12",
+    "rxjs": "~7.8.1",
+    "tslib": "~2.8.1",
+    "zone.js": "~0.14.10"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "~18.2.12",
+    "@angular-eslint/builder": "~18.4.0",
+    "@angular-eslint/eslint-plugin": "~18.4.0",
+    "@angular-eslint/eslint-plugin-template": "~18.4.0",
+    "@angular-eslint/schematics": "~18.4.0",
+    "@angular-eslint/template-parser": "~18.4.0",
+    "@angular/cli": "~18.2.12",
+    "@angular/compiler-cli": "~18.2.12",
+    "@types/node": "~22.9.0",
+    "@typescript-eslint/eslint-plugin": "~8.14.0",
+    "@typescript-eslint/parser": "~8.14.0",
+    "eslint": "~9.15.0",
+    "eslint-config-prettier": "~9.1.0",
+    "eslint-plugin-prettier": "~5.2.1",
+    "ng-packagr": "~18.2.1",
+    "prettier": "~3.3.3",
+    "prettier-plugin-organize-imports": "~4.1.0",
+    "typescript": "~5.5.4"
+  }
 }

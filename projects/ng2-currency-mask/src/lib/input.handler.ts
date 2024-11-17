@@ -1,213 +1,227 @@
-import { InputService } from "./input.service";
+import { InputService } from './input.service';
 
 export class InputHandler {
-    private inputService: InputService;
-    private onModelChange: Function;
-    private onModelTouched: Function;
-    private htmlInputElement: HTMLInputElement;
+  private inputService: InputService;
+  private onModelChange: Function;
+  private onModelTouched: Function;
+  private htmlInputElement: HTMLInputElement;
 
-    constructor(htmlInputElement: HTMLInputElement, options: any) {
-        this.inputService = new InputService(htmlInputElement, options);
-        this.htmlInputElement = htmlInputElement;
+  constructor(htmlInputElement: HTMLInputElement, options: any) {
+    this.inputService = new InputService(htmlInputElement, options);
+    this.htmlInputElement = htmlInputElement;
+  }
+
+  handleClick(event: any, chromeAndroid: boolean): void {
+    let selectionRangeLength = Math.abs(
+      this.inputService.inputSelection.selectionEnd - this.inputService.inputSelection.selectionStart,
+    );
+
+    //if there is no selection and the value is not null, the cursor position will be fixed. if the browser is chrome on android, the cursor will go to the end of the number.
+    if (selectionRangeLength == 0 && !isNaN(this.inputService.value)) {
+      this.inputService.fixCursorPosition(chromeAndroid);
+    }
+  }
+
+  handleCut(event: any): void {
+    if (this.isReadOnly()) {
+      return;
     }
 
-    handleClick(event: any, chromeAndroid: boolean): void {
-        let selectionRangeLength = Math.abs(this.inputService.inputSelection.selectionEnd - this.inputService.inputSelection.selectionStart);
+    setTimeout(() => {
+      this.inputService.updateFieldValue();
+      this.setValue(this.inputService.value);
+      this.onModelChange(this.inputService.value);
+    }, 0);
+  }
 
-        //if there is no selection and the value is not null, the cursor position will be fixed. if the browser is chrome on android, the cursor will go to the end of the number.
-        if (selectionRangeLength == 0 && !isNaN(this.inputService.value)) {
-            this.inputService.fixCursorPosition(chromeAndroid);
-        }
+  handleInput(event: any): void {
+    if (this.isReadOnly()) {
+      return;
     }
 
-    handleCut(event: any): void {
-        if (this.isReadOnly()) {
-            return;
-        }
+    let keyCode = this.getNewKeyCode(this.inputService.storedRawValue, this.inputService.rawValue);
+    let rawValueLength = this.inputService.rawValue.length;
+    let rawValueSelectionEnd = this.inputService.inputSelection.selectionEnd;
+    let rawValueWithoutSuffixEndPosition = this.inputService.getRawValueWithoutSuffixEndPosition();
+    let storedRawValueLength = this.inputService.storedRawValue.length;
+    this.inputService.rawValue = this.inputService.storedRawValue;
 
-        setTimeout(() => {
-            this.inputService.updateFieldValue();
-            this.setValue(this.inputService.value);
-            this.onModelChange(this.inputService.value);
-        }, 0);
+    if (
+      (rawValueSelectionEnd != rawValueWithoutSuffixEndPosition ||
+        Math.abs(rawValueLength - storedRawValueLength) != 1) &&
+      storedRawValueLength != 0
+    ) {
+      this.setCursorPosition(event);
+      return;
     }
 
-    handleInput(event: any): void {
-        if (this.isReadOnly()) {
+    if (rawValueLength < storedRawValueLength) {
+      if (this.inputService.value != 0) {
+        this.inputService.removeNumber(8);
+      } else {
+        this.setValue(null);
+      }
+    }
+
+    if (rawValueLength > storedRawValueLength) {
+      switch (keyCode) {
+        case 43:
+          this.inputService.changeToPositive();
+          break;
+        case 45:
+          this.inputService.changeToNegative();
+          break;
+        default:
+          if (
+            !this.inputService.canInputMoreNumbers ||
+            (isNaN(this.inputService.value) && String.fromCharCode(keyCode).match(/\d/) == null)
+          ) {
             return;
-        }
+          }
 
-        let keyCode = this.getNewKeyCode(this.inputService.storedRawValue, this.inputService.rawValue);
-        let rawValueLength = this.inputService.rawValue.length;
-        let rawValueSelectionEnd = this.inputService.inputSelection.selectionEnd;
-        let rawValueWithoutSuffixEndPosition = this.inputService.getRawValueWithoutSuffixEndPosition();
-        let storedRawValueLength = this.inputService.storedRawValue.length;
-        this.inputService.rawValue = this.inputService.storedRawValue;
+          this.inputService.addNumber(keyCode);
+      }
+    }
 
-        if ((rawValueSelectionEnd != rawValueWithoutSuffixEndPosition || Math.abs(rawValueLength - storedRawValueLength) != 1) && storedRawValueLength != 0) {
-            this.setCursorPosition(event);
-            return;
-        }
+    this.setCursorPosition(event);
+    this.onModelChange(this.inputService.value);
+  }
 
-        if (rawValueLength < storedRawValueLength) {
-            if (this.inputService.value != 0) {
-                this.inputService.removeNumber(8);
-            } else {
-                this.setValue(null);
-            }
-        }
+  handleKeydown(event: any): void {
+    if (this.isReadOnly()) {
+      return;
+    }
 
-        if (rawValueLength > storedRawValueLength) {
-            switch (keyCode) {
-                case 43:
-                    this.inputService.changeToPositive();
-                    break;
-                case 45:
-                    this.inputService.changeToNegative();
-                    break;
-                default:
-                    if (!this.inputService.canInputMoreNumbers || (isNaN(this.inputService.value) && String.fromCharCode(keyCode).match(/\d/) == null)) {
-                        return;
-                    }
+    let keyCode = event.which || event.charCode || event.keyCode;
 
-                    this.inputService.addNumber(keyCode);
-            }
-        }
+    if (keyCode == 8 || keyCode == 46 || keyCode == 63272) {
+      event.preventDefault();
+      let selectionRangeLength = Math.abs(
+        this.inputService.inputSelection.selectionEnd - this.inputService.inputSelection.selectionStart,
+      );
 
-        this.setCursorPosition(event);
+      if (selectionRangeLength == this.inputService.rawValue.length || this.inputService.value == 0) {
+        this.setValue(null);
         this.onModelChange(this.inputService.value);
-    }
+      }
 
-    handleKeydown(event: any): void {
-        if (this.isReadOnly()) {
-            return;
-        }
-
-        let keyCode = event.which || event.charCode || event.keyCode;
-
-        if (keyCode == 8 || keyCode == 46 || keyCode == 63272) {
-            event.preventDefault();
-            let selectionRangeLength = Math.abs(this.inputService.inputSelection.selectionEnd - this.inputService.inputSelection.selectionStart);
-
-            if (selectionRangeLength == this.inputService.rawValue.length || this.inputService.value == 0) {
-                this.setValue(null);
-                this.onModelChange(this.inputService.value);
-            }
-
-            if (selectionRangeLength == 0 && !isNaN(this.inputService.value)) {
-                this.inputService.removeNumber(keyCode);
-                this.onModelChange(this.inputService.value);
-            }
-
-            if ((keyCode === 8 || keyCode === 46) && selectionRangeLength != 0 && !isNaN(this.inputService.value)) {
-                this.inputService.removeNumber(keyCode);
-                this.onModelChange(this.inputService.value);
-            }
-        }
-    }
-
-    handleKeypress(event: any): void {
-        if (this.isReadOnly()) {
-            return;
-        }
-
-        let keyCode = event.which || event.charCode || event.keyCode;
-
-        if (keyCode == undefined || [9, 13].indexOf(keyCode) != -1 || this.isArrowEndHomeKeyInFirefox(event)) {
-            return;
-        }
-
-        switch (keyCode) {
-            case 43:
-                this.inputService.changeToPositive();
-                break;
-            case 45:
-                this.inputService.changeToNegative();
-                break;
-            default:
-                if (this.inputService.canInputMoreNumbers && (!isNaN(this.inputService.value) || String.fromCharCode(keyCode).match(/\d/) != null)) {
-                    this.inputService.addNumber(keyCode);
-                }
-        }
-
-        event.preventDefault();
+      if (selectionRangeLength == 0 && !isNaN(this.inputService.value)) {
+        this.inputService.removeNumber(keyCode);
         this.onModelChange(this.inputService.value);
+      }
+
+      if ((keyCode === 8 || keyCode === 46) && selectionRangeLength != 0 && !isNaN(this.inputService.value)) {
+        this.inputService.removeNumber(keyCode);
+        this.onModelChange(this.inputService.value);
+      }
+    }
+  }
+
+  handleKeypress(event: any): void {
+    if (this.isReadOnly()) {
+      return;
     }
 
-    handleKeyup(event: any): void {
-        this.inputService.fixCursorPosition();
+    let keyCode = event.which || event.charCode || event.keyCode;
+
+    if (keyCode == undefined || [9, 13].indexOf(keyCode) != -1 || this.isArrowEndHomeKeyInFirefox(event)) {
+      return;
     }
 
-    handlePaste(event: any): void {
-        if (this.isReadOnly()) {
-            return;
+    switch (keyCode) {
+      case 43:
+        this.inputService.changeToPositive();
+        break;
+      case 45:
+        this.inputService.changeToNegative();
+        break;
+      default:
+        if (
+          this.inputService.canInputMoreNumbers &&
+          (!isNaN(this.inputService.value) || String.fromCharCode(keyCode).match(/\d/) != null)
+        ) {
+          this.inputService.addNumber(keyCode);
         }
-
-        setTimeout(() => {
-            this.inputService.updateFieldValue();
-            this.setValue(this.inputService.value);
-            this.onModelChange(this.inputService.value);
-        }, 1);
     }
 
-    updateOptions(options: any): void {
-        this.inputService.updateOptions(options);
+    event.preventDefault();
+    this.onModelChange(this.inputService.value);
+  }
+
+  handleKeyup(event: any): void {
+    this.inputService.fixCursorPosition();
+  }
+
+  handlePaste(event: any): void {
+    if (this.isReadOnly()) {
+      return;
     }
 
-    getOnModelChange(): Function {
-        return this.onModelChange;
+    setTimeout(() => {
+      this.inputService.updateFieldValue();
+      this.setValue(this.inputService.value);
+      this.onModelChange(this.inputService.value);
+    }, 1);
+  }
+
+  updateOptions(options: any): void {
+    this.inputService.updateOptions(options);
+  }
+
+  getOnModelChange(): Function {
+    return this.onModelChange;
+  }
+
+  setOnModelChange(callbackFunction: Function): void {
+    this.onModelChange = callbackFunction;
+  }
+
+  getOnModelTouched(): Function {
+    return this.onModelTouched;
+  }
+
+  setOnModelTouched(callbackFunction: Function) {
+    this.onModelTouched = callbackFunction;
+  }
+
+  setValue(value: number): void {
+    this.inputService.value = value;
+  }
+
+  private getNewKeyCode(oldString: string, newString: string): number {
+    if (oldString.length > newString.length) {
+      return null;
     }
 
-    setOnModelChange(callbackFunction: Function): void {
-        this.onModelChange = callbackFunction;
+    for (let x = 0; x < newString.length; x++) {
+      if (oldString.length == x || oldString[x] != newString[x]) {
+        return newString.charCodeAt(x);
+      }
     }
 
-    getOnModelTouched(): Function {
-        return this.onModelTouched;
+    return null;
+  }
+
+  private isArrowEndHomeKeyInFirefox(event: any) {
+    if ([35, 36, 37, 38, 39, 40].indexOf(event.keyCode) != -1 && (event.charCode == undefined || event.charCode == 0)) {
+      return true;
     }
 
-    setOnModelTouched(callbackFunction: Function) {
-        this.onModelTouched = callbackFunction;
-    }
+    return false;
+  }
 
-    setValue(value: number): void {
-        this.inputService.value = value;
-    }
+  private isReadOnly() {
+    return this.htmlInputElement && this.htmlInputElement.readOnly;
+  }
 
-    private getNewKeyCode(oldString: string, newString: string): number {
-        if (oldString.length > newString.length) {
-            return null;
-        }
+  private setCursorPosition(event: any): void {
+    let rawValueWithoutSuffixEndPosition = this.inputService.getRawValueWithoutSuffixEndPosition();
 
-        for (let x = 0; x < newString.length; x++) {
-            if (oldString.length == x || oldString[x] != newString[x]) {
-                return newString.charCodeAt(x);
-            }
-        }
+    // For some reason, in Android, the event got override before the timeout and change the target.
+    const inputElement = event.target;
 
-        return null;
-    }
-
-    private isArrowEndHomeKeyInFirefox(event: any) {
-        if ([35, 36, 37, 38, 39, 40].indexOf(event.keyCode) != -1 && (event.charCode == undefined || event.charCode == 0)) {
-            return true;
-        }
-
-        return false;
-    }
-
-    private isReadOnly() {
-        return this.htmlInputElement && this.htmlInputElement.readOnly;
-    }
-
-    private setCursorPosition(event: any): void {
-        let rawValueWithoutSuffixEndPosition = this.inputService.getRawValueWithoutSuffixEndPosition();
-
-        // For some reason, in Android, the event got override before the timeout and change the target.
-        const inputElement = event.target;
-
-        setTimeout(function () {
-            inputElement.setSelectionRange(rawValueWithoutSuffixEndPosition, rawValueWithoutSuffixEndPosition);
-        }, 0);
-    }
+    setTimeout(function () {
+      inputElement.setSelectionRange(rawValueWithoutSuffixEndPosition, rawValueWithoutSuffixEndPosition);
+    }, 0);
+  }
 }
