@@ -1,6 +1,13 @@
 # ng2-currency-mask
 
-A very simple currency mask directive for Angular that allows using a number attribute with the ngModel. In other words, the model is a number, and not a string with a mask. It was tested in Angular version 13.
+A very simple currency mask directive for Angular that allows using a number attribute with the ngModel. In other words, the model is a number, and not a string with a mask. It requires Angular 21 or later.
+
+## Compatibility
+
+| ng2-currency-mask | Angular |
+| ----------------- | ------- |
+| 22.x              | >= 21   |
+| 13.x              | 12 - 13 |
 
 ## Example App
 
@@ -16,7 +23,19 @@ Install the package by command:
     npm install ng2-currency-mask --save
 ```
 
-Import the module
+Import the directive in a standalone component
+
+```ts
+import { CurrencyMaskDirective } from "ng2-currency-mask";
+
+@Component({
+    imports: [CurrencyMaskDirective, FormsModule],
+    ...
+})
+export class AppComponent {}
+```
+
+or, in an NgModule based application, import the module
 
 ```ts
 import { CurrencyMaskModule } from "ng2-currency-mask";
@@ -62,7 +81,7 @@ Available options:
 You can also set options globally...
 
 ```ts
-import { CurrencyMaskConfig, CurrencyMaskModule, CURRENCY_MASK_CONFIG } from 'ng2-currency-mask';
+import { CurrencyMaskConfig, CURRENCY_MASK_CONFIG } from "ng2-currency-mask";
 
 export const CustomCurrencyMaskConfig: CurrencyMaskConfig = {
     align: "right",
@@ -71,22 +90,15 @@ export const CustomCurrencyMaskConfig: CurrencyMaskConfig = {
     precision: 2,
     prefix: "R$ ",
     suffix: "",
-    thousands: "."
+    thousands: ".",
 };
 
-@NgModule({
-    imports: [
-        ...
-        CurrencyMaskModule
-    ],
-    declarations: [...],
-    providers: [
-        { provide: CURRENCY_MASK_CONFIG, useValue: CustomCurrencyMaskConfig }
-    ],
-    bootstrap: [AppComponent]
-})
-export class AppModule {}
+bootstrapApplication(AppComponent, {
+    providers: [{ provide: CURRENCY_MASK_CONFIG, useValue: CustomCurrencyMaskConfig }],
+});
 ```
+
+In an NgModule based application, add the same provider to the `providers` of your module.
 
 ### Validation
 
@@ -95,3 +107,17 @@ This directive also provides built-in validation for minimum and maximum values.
 ```html
 <input currencyMask [(ngModel)]="value" min="-10.50" max="100.75" />
 ```
+
+## Development
+
+Requires Node `^22.22.3`, `^24.15.0` or `>=26`.
+
+```sh
+    npm install
+    npm run build   # builds the library to dist/ng2-currency-mask
+    npm start       # demo app (build the library first)
+    npm test
+    npm run lint
+```
+
+To publish, run `npm publish` from `dist/ng2-currency-mask`.
