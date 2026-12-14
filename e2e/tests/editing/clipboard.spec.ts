@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { copyToClipboard, focusAtEnd, isChromeAndroid, openDemo, selectAll } from "../../fixtures/shared/demo.fixture";
+import { copyToClipboard, focusAtEnd, openDemo, selectAll } from "../../fixtures/shared/demo.fixture";
 
 test.describe("Clipboard", () => {
     test.beforeEach(async ({ page }) => {
@@ -7,8 +7,6 @@ test.describe("Clipboard", () => {
     });
 
     test.describe("when pasting into an empty field", () => {
-        test.fail(({ userAgent }) => isChromeAndroid(userAgent), "Known bug: Chrome on Android keeps only the first pasted digit.");
-
         test("should mask the pasted digits and update the model", async ({ page }) => {
             await copyToClipboard(page, "123456");
             await focusAtEnd(page.locator("#iptMaxLength"));
@@ -20,8 +18,6 @@ test.describe("Clipboard", () => {
     });
 
     test.describe("when pasting over a selected value", () => {
-        test.fail(({ userAgent }) => isChromeAndroid(userAgent), "Known limitation: Chrome on Android rejects pasting over a value.");
-
         test("should accept an already formatted value", async ({ page }) => {
             await copyToClipboard(page, "R$ 9.876,54");
             await selectAll(page.locator("#iptNgModel"));
@@ -41,8 +37,6 @@ test.describe("Clipboard", () => {
     });
 
     test.describe("when cutting the whole value", () => {
-        test.fail(({ userAgent }) => isChromeAndroid(userAgent), "Known limitation: Chrome on Android does not handle the cut event.");
-
         test("should empty the field and the model", async ({ page }) => {
             await selectAll(page.locator("#iptNgModel"));
             await page.keyboard.press("ControlOrMeta+x");

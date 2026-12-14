@@ -44,8 +44,7 @@ describe("CurrencyMaskDirective validation", () => {
     });
 
     describe("when the field is empty", () => {
-        // Known bug: `null < min` is true in JavaScript, unlike Angular's `Validators.min`, which skips empty values.
-        it.fails("should not report a min error", () => {
+        it("should not report a min error", () => {
             control.setValue(null);
 
             expect(control.errors).toBeNull();
@@ -53,8 +52,7 @@ describe("CurrencyMaskDirective validation", () => {
     });
 
     describe("when the limits change", () => {
-        // Known bug: the validator does not implement `registerOnValidatorChange`.
-        it.fails("should validate the value again", async () => {
+        it("should validate the value again", async () => {
             fixture.componentInstance.max.set(15);
             await fixture.whenStable();
 

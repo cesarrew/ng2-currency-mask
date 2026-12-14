@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { focusAtEnd, isChromeAndroid, openDemo, selectAll } from "../../fixtures/shared/demo.fixture";
+import { focusAtEnd, openDemo, selectAll } from "../../fixtures/shared/demo.fixture";
 
 test.describe("Typing", () => {
     test.beforeEach(async ({ page }) => {
@@ -25,8 +25,6 @@ test.describe("Typing", () => {
         });
 
         test("should not accept letters", async ({ page }) => {
-            test.fail(true, "Known bug: a non digit typed in an empty field fills it with zero.");
-
             await page.keyboard.type("abc");
 
             await expect(page.locator("#iptMaxLength")).toHaveValue("");
@@ -63,8 +61,6 @@ test.describe("Typing", () => {
     });
 
     test.describe("when typing over a selected value", () => {
-        test.fail(({ userAgent }) => isChromeAndroid(userAgent), "Known limitation: Chrome on Android rejects edits over a selection.");
-
         test("should replace the whole value", async ({ page }) => {
             await selectAll(page.locator("#iptFormControl"));
             await page.keyboard.type("7");

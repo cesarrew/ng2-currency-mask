@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { focusAtEnd, isChromeAndroid, openDemo, select, selectAll } from "../../fixtures/shared/demo.fixture";
+import { focusAtEnd, openDemo, select, selectAll } from "../../fixtures/shared/demo.fixture";
 
 test.describe("Deleting", () => {
     test.beforeEach(async ({ page }) => {
@@ -29,8 +29,6 @@ test.describe("Deleting", () => {
     });
 
     test.describe("when deleting a fully selected value", () => {
-        test.fail(({ userAgent }) => isChromeAndroid(userAgent), "Known limitation: Chrome on Android rejects edits over a selection.");
-
         for (const key of ["Backspace", "Delete"]) {
             test(`should empty the field with ${key}`, async ({ page }) => {
                 await selectAll(page.locator("#iptFormControl"));
@@ -43,8 +41,6 @@ test.describe("Deleting", () => {
     });
 
     test.describe("when deleting in the middle of the value", () => {
-        test.skip(({ userAgent }) => isChromeAndroid(userAgent), "Chrome on Android only accepts edits at the end.");
-
         test("should remove the next digit with Delete", async ({ page }) => {
             await select(page.locator("#iptDynamic"), "$ 1,".length);
             await page.keyboard.press("Delete");
@@ -57,6 +53,13 @@ test.describe("Deleting", () => {
             await page.keyboard.press("Backspace");
 
             await expect(page.locator("#iptDynamic")).toHaveValue("$ 234.56");
+        });
+
+        test("should remove the digit after a thousands separator with Delete", async ({ page }) => {
+            await select(page.locator("#iptDynamic"), "$ 1".length);
+            await page.keyboard.press("Delete");
+
+            await expect(page.locator("#iptDynamic")).toHaveValue("$ 134.56");
         });
 
         test("should remove only the selected digits", async ({ page }) => {

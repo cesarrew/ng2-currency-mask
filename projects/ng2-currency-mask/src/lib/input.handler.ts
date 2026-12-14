@@ -3,8 +3,9 @@ import { InputService } from "./input.service";
 
 export class InputHandler {
     private inputService: InputService;
-    private onModelChange: (value: number) => void;
-    private onModelTouched: () => void;
+    // No-ops until a forms directive registers its callbacks, which never happens without ngModel or formControl.
+    private onModelChange: (value: number) => void = () => {};
+    private onModelTouched: () => void = () => {};
     private htmlInputElement: HTMLInputElement;
 
     constructor(htmlInputElement: HTMLInputElement, options: CurrencyMaskConfig) {
@@ -38,44 +39,11 @@ export class InputHandler {
             return;
         }
 
-        const keyCode = this.getNewKeyCode(this.inputService.storedRawValue, this.inputService.rawValue);
-        const rawValueLength = this.inputService.rawValue.length;
-        const rawValueSelectionEnd = this.inputService.inputSelection.selectionEnd;
-        const rawValueWithoutSuffixEndPosition = this.inputService.getRawValueWithoutSuffixEndPosition();
-        const storedRawValueLength = this.inputService.storedRawValue.length;
-        this.inputService.rawValue = this.inputService.storedRawValue;
+        const cursorPosition = this.inputService.applyNativeEdit((event as InputEvent).inputType);
+        const inputElement = event.target as HTMLInputElement;
 
-        if ((rawValueSelectionEnd != rawValueWithoutSuffixEndPosition || Math.abs(rawValueLength - storedRawValueLength) != 1) && storedRawValueLength != 0) {
-            this.setCursorPosition(event);
-            return;
-        }
-
-        if (rawValueLength < storedRawValueLength) {
-            if (this.inputService.value != 0) {
-                this.inputService.removeNumber(8);
-            } else {
-                this.setValue(null);
-            }
-        }
-
-        if (rawValueLength > storedRawValueLength) {
-            switch (keyCode) {
-                case 43:
-                    this.inputService.changeToPositive();
-                    break;
-                case 45:
-                    this.inputService.changeToNegative();
-                    break;
-                default:
-                    if (!this.inputService.canInputMoreNumbers || (isNaN(this.inputService.value) && String.fromCharCode(keyCode).match(/\d/) == null)) {
-                        return;
-                    }
-
-                    this.inputService.addNumber(keyCode);
-            }
-        }
-
-        this.setCursorPosition(event);
+        // Chrome on Android may move the cursor after the event, so it is placed again on the next tick.
+        setTimeout(() => inputElement.setSelectionRange(cursorPosition, cursorPosition), 0);
         this.onModelChange(this.inputService.value);
     }
 
@@ -126,7 +94,7 @@ export class InputHandler {
                 this.inputService.changeToNegative();
                 break;
             default:
-                if (this.inputService.canInputMoreNumbers && (!isNaN(this.inputService.value) || String.fromCharCode(keyCode).match(/\d/) != null)) {
+                if (this.inputService.canInputMoreNumbers && (this.inputService.value != null || String.fromCharCode(keyCode).match(/\d/) != null)) {
                     this.inputService.addNumber(keyCode);
                 }
         }
@@ -175,20 +143,6 @@ export class InputHandler {
         this.inputService.value = value;
     }
 
-    private getNewKeyCode(oldString: string, newString: string): number {
-        if (oldString.length > newString.length) {
-            return null;
-        }
-
-        for (let x = 0; x < newString.length; x++) {
-            if (oldString.length == x || oldString[x] != newString[x]) {
-                return newString.charCodeAt(x);
-            }
-        }
-
-        return null;
-    }
-
     private isArrowEndHomeKeyInFirefox(event: KeyboardEvent) {
         if ([35, 36, 37, 38, 39, 40].indexOf(event.keyCode) != -1 && (event.charCode == undefined || event.charCode == 0)) {
             return true;
@@ -199,16 +153,5 @@ export class InputHandler {
 
     private isReadOnly() {
         return this.htmlInputElement && this.htmlInputElement.readOnly;
-    }
-
-    private setCursorPosition(event: Event): void {
-        const rawValueWithoutSuffixEndPosition = this.inputService.getRawValueWithoutSuffixEndPosition();
-
-        // For some reason, in Android, the event got override before the timeout and change the target.
-        const inputElement = event.target as HTMLInputElement;
-
-        setTimeout(function () {
-            inputElement.setSelectionRange(rawValueWithoutSuffixEndPosition, rawValueWithoutSuffixEndPosition);
-        }, 0);
     }
 }

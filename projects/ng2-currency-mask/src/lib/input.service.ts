@@ -23,6 +23,42 @@ export class InputService {
         this.updateFieldValue(selectionStart + 1);
     }
 
+    /**
+     * Masks an edit that the browser has already made to the field, for the platforms whose keys cannot be intercepted.
+     * Returns the new cursor position.
+     */
+    applyNativeEdit(inputType: string): number {
+        const previousRawValue = this.storedRawValue ?? "";
+        const { selectionEnd } = this.inputSelection;
+        const isDeletion = !!inputType?.startsWith("delete");
+        let rawValue = this.rawValue;
+        let charactersAfterCursor = rawValue.length - selectionEnd;
+
+        if (isDeletion && this.clearMask(previousRawValue) === 0) {
+            rawValue = "";
+        } else if (isDeletion && this.isSeparatorDeletion(previousRawValue, rawValue, selectionEnd)) {
+            // Removing only a separator would be undone by the mask, so the neighbouring digit goes with it.
+            if (inputType === "deleteContentForward") {
+                const tail = rawValue.substring(selectionEnd).replace(/\d/, "");
+                charactersAfterCursor = tail.length;
+                rawValue = rawValue.substring(0, selectionEnd) + tail;
+            } else {
+                rawValue = rawValue.substring(0, selectionEnd).replace(/\d(?=\D*$)/, "") + rawValue.substring(selectionEnd);
+            }
+        } else if (rawValue.charAt(selectionEnd - 1) === "+") {
+            rawValue = rawValue.replace("-", "");
+        }
+
+        this.rawValue = this.applyMask(false, rawValue);
+
+        const cursorPosition = Math.max(
+            Math.min(this.rawValue.length - charactersAfterCursor, this.getRawValueWithoutSuffixEndPosition()),
+            this.getRawValueWithoutPrefixStartPosition(),
+        );
+        this.inputManager.setCursorAt(cursorPosition);
+        return cursorPosition;
+    }
+
     applyMask(isNumber: boolean, rawValue: string): string {
         const { allowNegative, decimal, precision, prefix, suffix, thousands } = this.options;
         rawValue = isNumber ? new Number(rawValue).toFixed(precision) : rawValue;
@@ -189,5 +225,11 @@ export class InputService {
 
     set value(value: number) {
         this.rawValue = this.applyMask(true, "" + value);
+    }
+
+    private isSeparatorDeletion(previousRawValue: string, rawValue: string, position: number): boolean {
+        return (
+            previousRawValue.substring(0, position) + previousRawValue.substring(position + 1) === rawValue && !/[\d-]/.test(previousRawValue.charAt(position))
+        );
     }
 }
