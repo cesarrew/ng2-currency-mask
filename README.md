@@ -116,7 +116,9 @@ Requires Node `^22.22.3`, `^24.15.0` or `>=26`.
     npm install
     npm run build   # builds the library to dist/ng2-currency-mask
     npm start       # demo app (build the library first)
-    npm test
+    npm test        # unit tests (Vitest)
+    npx playwright install chromium firefox webkit   # once, browsers for the E2E tests
+    npm run e2e     # E2E tests (Playwright), desktop and mobile
     npm run lint
 ```
 

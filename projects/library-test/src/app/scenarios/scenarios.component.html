@@ -1,0 +1,52 @@
+<h3>Validation Example</h3>
+
+<label for="iptRange">Value Between Limits</label>
+<input currencyMask [formControl]="rangeControl" id="iptRange" max="100.75" min="-10.50" />
+<output id="outRange">{{ rangeControl.value }}</output>
+<p id="txtRangeState">{{ rangeControl.valid ? "Valid" : "Invalid" }} / {{ rangeControl.touched ? "Touched" : "Untouched" }}</p>
+
+<h3>Restrictions Example</h3>
+
+<label for="iptReadOnly">Read Only</label>
+<input currencyMask id="iptReadOnly" [(ngModel)]="readOnlyValue" readonly />
+<output id="outReadOnly">{{ readOnlyValue() }}</output>
+
+<label for="iptToggle">Disabled</label>
+<input currencyMask [formControl]="toggleControl" id="iptToggle" />
+<button type="button" (click)="onToggleDisabled()">Toggle Disabled</button>
+
+<label for="iptMaxLength">Max Length</label>
+<input currencyMask id="iptMaxLength" maxlength="8" [(ngModel)]="maxLengthValue" />
+<output id="outMaxLength">{{ maxLengthValue() }}</output>
+
+<h3>Options Example</h3>
+
+<label for="iptNoDecimals">No Decimals</label>
+<input currencyMask id="iptNoDecimals" [(ngModel)]="noDecimalsValue" [options]="noDecimalsOptions" />
+<output id="outNoDecimals">{{ noDecimalsValue() }}</output>
+
+<label for="iptPositive">Positive Only</label>
+<input currencyMask id="iptPositive" [(ngModel)]="positiveValue" [options]="positiveOptions" />
+<output id="outPositive">{{ positiveValue() }}</output>
+
+<label for="iptDynamic">Dynamic Options</label>
+<input currencyMask id="iptDynamic" [(ngModel)]="dynamicValue" [options]="dynamicOptions()" />
+<output id="outDynamic">{{ dynamicValue() }}</output>
+<button type="button" (click)="onSwitchCurrency()">Switch Currency</button>
+<button type="button" (click)="onSetDynamicValue()">Set Value</button>
+
+<app-global-config />
+
+<h3>Without Forms Example</h3>
+
+<label for="iptUnbound">Without Forms</label>
+<input currencyMask id="iptUnbound" />
+
+<h3>Submit Example</h3>
+
+<form (ngSubmit)="onSubmit()">
+    <label for="iptSubmit">Submitted Value</label>
+    <input currencyMask id="iptSubmit" name="submitValue" [(ngModel)]="submitValue" />
+    <button type="submit">Submit</button>
+</form>
+<output id="outSubmitCount">{{ submitCount() }}</output>

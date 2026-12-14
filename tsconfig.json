@@ -29,6 +29,7 @@
     "references": [
         { "path": "./projects/ng2-currency-mask/tsconfig.lib.json" },
         { "path": "./projects/ng2-currency-mask/tsconfig.spec.json" },
-        { "path": "./projects/library-test/tsconfig.app.json" }
+        { "path": "./projects/library-test/tsconfig.app.json" },
+        { "path": "./e2e/tsconfig.json" }
     ]
 }

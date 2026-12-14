@@ -86,10 +86,17 @@
                     },
                     "defaultConfiguration": "development"
                 },
+                "e2e": {
+                    "builder": "playwright-ng-schematics:playwright",
+                    "options": { "devServerTarget": "library-test:serve" },
+                    "configurations": {
+                        "production": { "devServerTarget": "library-test:serve:production" }
+                    }
+                },
                 "lint": {
                     "builder": "@angular-eslint/builder:lint",
                     "options": {
-                        "lintFilePatterns": ["projects/library-test/src/**/*.ts", "projects/library-test/src/**/*.html"]
+                        "lintFilePatterns": ["projects/library-test/src/**/*.ts", "projects/library-test/src/**/*.html", "e2e/**/*.ts", "playwright.config.ts"]
                     }
                 }
             }

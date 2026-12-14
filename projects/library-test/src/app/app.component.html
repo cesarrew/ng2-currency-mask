@@ -1,12 +1,18 @@
 <h3>Template Driven (ngModel) Example</h3>
 
-<input currencyMask [(ngModel)]="ngModelExample" [options]="{ prefix: 'R$ ', thousands: '.', decimal: ',' }" />
-<span> --> {{ ngModelExample }}</span>
+<input currencyMask aria-label="ngModel Example" id="iptNgModel" [(ngModel)]="ngModelExample" [options]="{ prefix: 'R$ ', thousands: '.', decimal: ',' }" />
+<span id="outNgModel"> --> {{ ngModelExample }}</span>
 
 <h3>Reactive Forms (formControl) Example</h3>
 
-<input currencyMask [formControl]="formControlExample" [options]="{ prefix: 'R$ ', thousands: '.', decimal: ',' }" />
-<span> --> {{ formControlExample.value }}</span>
+<input
+    currencyMask
+    aria-label="formControl Example"
+    [formControl]="formControlExample"
+    id="iptFormControl"
+    [options]="{ prefix: 'R$ ', thousands: '.', decimal: ',' }"
+/>
+<span id="outFormControl"> --> {{ formControlExample.value }}</span>
 
 <h3>Reactive Forms (formArray) Example</h3>
 
@@ -14,8 +20,8 @@
     <div formArrayName="formArrayExample">
         @for (control of formArrayExample.controls; track control; let i = $index) {
             <div>
-                <input currencyMask [formControlName]="i" />
-                <span> --> {{ control.value }}</span>
+                <input currencyMask [attr.aria-label]="'formArray Example ' + (i + 1)" [formControlName]="i" id="iptFormArray{{ i }}" />
+                <span id="outFormArray{{ i }}"> --> {{ control.value }}</span>
                 <br />
                 <br />
             </div>
@@ -27,7 +33,9 @@
 
 <mat-form-field appearance="outline">
     <mat-label>Value</mat-label>
-    <input currencyMask matInput [(ngModel)]="angularMaterialExample" [options]="{ prefix: '$ ', thousands: '.', decimal: ',' }" />
+    <input currencyMask matInput id="iptMaterial" [(ngModel)]="angularMaterialExample" [options]="{ prefix: '$ ', thousands: '.', decimal: ',' }" />
 </mat-form-field>
 
-<span> --> {{ angularMaterialExample }}</span>
+<span id="outMaterial"> --> {{ angularMaterialExample }}</span>
+
+<app-scenarios />

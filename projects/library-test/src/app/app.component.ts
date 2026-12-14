@@ -3,10 +3,11 @@ import { FormArray, FormBuilder, FormControl, FormsModule, ReactiveFormsModule }
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 import { CurrencyMaskModule } from "ng2-currency-mask";
+import { ScenariosComponent } from "./scenarios/scenarios.component";
 
 @Component({
     selector: "app-root",
-    imports: [CurrencyMaskModule, FormsModule, MatFormFieldModule, MatInputModule, ReactiveFormsModule],
+    imports: [CurrencyMaskModule, FormsModule, MatFormFieldModule, MatInputModule, ReactiveFormsModule, ScenariosComponent],
     templateUrl: "./app.component.html",
 })
 export class AppComponent {
