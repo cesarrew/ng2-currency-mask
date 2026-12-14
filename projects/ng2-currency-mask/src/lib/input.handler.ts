@@ -1,18 +1,19 @@
+import { CurrencyMaskConfig } from "./currency-mask.config";
 import { InputService } from "./input.service";
 
 export class InputHandler {
     private inputService: InputService;
-    private onModelChange: Function;
-    private onModelTouched: Function;
+    private onModelChange: (value: number) => void;
+    private onModelTouched: () => void;
     private htmlInputElement: HTMLInputElement;
 
-    constructor(htmlInputElement: HTMLInputElement, options: any) {
+    constructor(htmlInputElement: HTMLInputElement, options: CurrencyMaskConfig) {
         this.inputService = new InputService(htmlInputElement, options);
         this.htmlInputElement = htmlInputElement;
     }
 
-    handleClick(event: any, chromeAndroid: boolean): void {
-        let selectionRangeLength = Math.abs(this.inputService.inputSelection.selectionEnd - this.inputService.inputSelection.selectionStart);
+    handleClick(chromeAndroid: boolean): void {
+        const selectionRangeLength = Math.abs(this.inputService.inputSelection.selectionEnd - this.inputService.inputSelection.selectionStart);
 
         //if there is no selection and the value is not null, the cursor position will be fixed. if the browser is chrome on android, the cursor will go to the end of the number.
         if (selectionRangeLength == 0 && !isNaN(this.inputService.value)) {
@@ -20,7 +21,7 @@ export class InputHandler {
         }
     }
 
-    handleCut(event: any): void {
+    handleCut(): void {
         if (this.isReadOnly()) {
             return;
         }
@@ -32,16 +33,16 @@ export class InputHandler {
         }, 0);
     }
 
-    handleInput(event: any): void {
+    handleInput(event: Event): void {
         if (this.isReadOnly()) {
             return;
         }
 
-        let keyCode = this.getNewKeyCode(this.inputService.storedRawValue, this.inputService.rawValue);
-        let rawValueLength = this.inputService.rawValue.length;
-        let rawValueSelectionEnd = this.inputService.inputSelection.selectionEnd;
-        let rawValueWithoutSuffixEndPosition = this.inputService.getRawValueWithoutSuffixEndPosition();
-        let storedRawValueLength = this.inputService.storedRawValue.length;
+        const keyCode = this.getNewKeyCode(this.inputService.storedRawValue, this.inputService.rawValue);
+        const rawValueLength = this.inputService.rawValue.length;
+        const rawValueSelectionEnd = this.inputService.inputSelection.selectionEnd;
+        const rawValueWithoutSuffixEndPosition = this.inputService.getRawValueWithoutSuffixEndPosition();
+        const storedRawValueLength = this.inputService.storedRawValue.length;
         this.inputService.rawValue = this.inputService.storedRawValue;
 
         if ((rawValueSelectionEnd != rawValueWithoutSuffixEndPosition || Math.abs(rawValueLength - storedRawValueLength) != 1) && storedRawValueLength != 0) {
@@ -78,16 +79,16 @@ export class InputHandler {
         this.onModelChange(this.inputService.value);
     }
 
-    handleKeydown(event: any): void {
+    handleKeydown(event: KeyboardEvent): void {
         if (this.isReadOnly()) {
             return;
         }
 
-        let keyCode = event.which || event.charCode || event.keyCode;
+        const keyCode = event.which || event.charCode || event.keyCode;
 
         if (keyCode == 8 || keyCode == 46 || keyCode == 63272) {
             event.preventDefault();
-            let selectionRangeLength = Math.abs(this.inputService.inputSelection.selectionEnd - this.inputService.inputSelection.selectionStart);
+            const selectionRangeLength = Math.abs(this.inputService.inputSelection.selectionEnd - this.inputService.inputSelection.selectionStart);
 
             if (selectionRangeLength == this.inputService.rawValue.length || this.inputService.value == 0) {
                 this.setValue(null);
@@ -106,12 +107,12 @@ export class InputHandler {
         }
     }
 
-    handleKeypress(event: any): void {
+    handleKeypress(event: KeyboardEvent): void {
         if (this.isReadOnly()) {
             return;
         }
 
-        let keyCode = event.which || event.charCode || event.keyCode;
+        const keyCode = event.which || event.charCode || event.keyCode;
 
         if (keyCode == undefined || [9, 13].indexOf(keyCode) != -1 || this.isArrowEndHomeKeyInFirefox(event)) {
             return;
@@ -134,11 +135,11 @@ export class InputHandler {
         this.onModelChange(this.inputService.value);
     }
 
-    handleKeyup(event: any): void {
+    handleKeyup(): void {
         this.inputService.fixCursorPosition();
     }
 
-    handlePaste(event: any): void {
+    handlePaste(): void {
         if (this.isReadOnly()) {
             return;
         }
@@ -150,23 +151,23 @@ export class InputHandler {
         }, 1);
     }
 
-    updateOptions(options: any): void {
+    updateOptions(options: CurrencyMaskConfig): void {
         this.inputService.updateOptions(options);
     }
 
-    getOnModelChange(): Function {
+    getOnModelChange(): (value: number) => void {
         return this.onModelChange;
     }
 
-    setOnModelChange(callbackFunction: Function): void {
+    setOnModelChange(callbackFunction: (value: number) => void): void {
         this.onModelChange = callbackFunction;
     }
 
-    getOnModelTouched(): Function {
+    getOnModelTouched(): () => void {
         return this.onModelTouched;
     }
 
-    setOnModelTouched(callbackFunction: Function) {
+    setOnModelTouched(callbackFunction: () => void) {
         this.onModelTouched = callbackFunction;
     }
 
@@ -188,7 +189,7 @@ export class InputHandler {
         return null;
     }
 
-    private isArrowEndHomeKeyInFirefox(event: any) {
+    private isArrowEndHomeKeyInFirefox(event: KeyboardEvent) {
         if ([35, 36, 37, 38, 39, 40].indexOf(event.keyCode) != -1 && (event.charCode == undefined || event.charCode == 0)) {
             return true;
         }
@@ -200,11 +201,11 @@ export class InputHandler {
         return this.htmlInputElement && this.htmlInputElement.readOnly;
     }
 
-    private setCursorPosition(event: any): void {
-        let rawValueWithoutSuffixEndPosition = this.inputService.getRawValueWithoutSuffixEndPosition();
+    private setCursorPosition(event: Event): void {
+        const rawValueWithoutSuffixEndPosition = this.inputService.getRawValueWithoutSuffixEndPosition();
 
         // For some reason, in Android, the event got override before the timeout and change the target.
-        const inputElement = event.target;
+        const inputElement = event.target as HTMLInputElement;
 
         setTimeout(function () {
             inputElement.setSelectionRange(rawValueWithoutSuffixEndPosition, rawValueWithoutSuffixEndPosition);

@@ -12,12 +12,14 @@
 
 <form [formGroup]="formGroupExample">
     <div formArrayName="formArrayExample">
-        <div *ngFor="let control of formArrayExample.controls; let i = index">
-            <input currencyMask [formControlName]="i" />
-            <span> --> {{ control.value }}</span>
-            <br />
-            <br />
-        </div>
+        @for (control of formArrayExample.controls; track control; let i = $index) {
+            <div>
+                <input currencyMask [formControlName]="i" />
+                <span> --> {{ control.value }}</span>
+                <br />
+                <br />
+            </div>
+        }
     </div>
 </form>
 

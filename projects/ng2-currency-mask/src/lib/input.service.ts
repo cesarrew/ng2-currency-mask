@@ -1,9 +1,13 @@
-import { InputManager } from "./input.manager";
+import { CurrencyMaskConfig } from "./currency-mask.config";
+import { InputManager, InputSelection } from "./input.manager";
 
 export class InputService {
     private inputManager: InputManager;
 
-    constructor(private htmlInputElement: any, private options: any) {
+    constructor(
+        private htmlInputElement: HTMLInputElement,
+        private options: CurrencyMaskConfig,
+    ) {
         this.inputManager = new InputManager(htmlInputElement);
     }
 
@@ -12,17 +16,17 @@ export class InputService {
             this.rawValue = this.applyMask(false, "0");
         }
 
-        let keyChar = String.fromCharCode(keyCode);
-        let selectionStart = this.inputSelection.selectionStart;
-        let selectionEnd = this.inputSelection.selectionEnd;
+        const keyChar = String.fromCharCode(keyCode);
+        const selectionStart = this.inputSelection.selectionStart;
+        const selectionEnd = this.inputSelection.selectionEnd;
         this.rawValue = this.rawValue.substring(0, selectionStart) + keyChar + this.rawValue.substring(selectionEnd, this.rawValue.length);
         this.updateFieldValue(selectionStart + 1);
     }
 
     applyMask(isNumber: boolean, rawValue: string): string {
-        let { allowNegative, decimal, precision, prefix, suffix, thousands } = this.options;
+        const { allowNegative, decimal, precision, prefix, suffix, thousands } = this.options;
         rawValue = isNumber ? new Number(rawValue).toFixed(precision) : rawValue;
-        let onlyNumbers = rawValue.replace(/[^0-9]/g, "");
+        const onlyNumbers = rawValue.replace(/[^0-9]/g, "");
 
         if (!onlyNumbers) {
             return "";
@@ -45,8 +49,8 @@ export class InputService {
             newRawValue += decimal + decimalPart;
         }
 
-        let isZero = parseInt(integerPart) == 0 && (parseInt(decimalPart) == 0 || decimalPart == "");
-        let operator = rawValue.indexOf("-") > -1 && allowNegative && !isZero ? "-" : "";
+        const isZero = parseInt(integerPart) == 0 && (parseInt(decimalPart) == 0 || decimalPart == "");
+        const operator = rawValue.indexOf("-") > -1 && allowNegative && !isZero ? "-" : "";
         return operator + prefix + newRawValue + suffix;
     }
 
@@ -70,20 +74,20 @@ export class InputService {
 
     changeToNegative(): void {
         if (this.options.allowNegative && this.rawValue != "" && this.rawValue.charAt(0) != "-" && this.value != 0) {
-            let selectionStart = this.inputSelection.selectionStart;
+            const selectionStart = this.inputSelection.selectionStart;
             this.rawValue = "-" + this.rawValue;
             this.updateFieldValue(selectionStart + 1);
         }
     }
 
     changeToPositive(): void {
-        let selectionStart = this.inputSelection.selectionStart;
+        const selectionStart = this.inputSelection.selectionStart;
         this.rawValue = this.rawValue.replace("-", "");
         this.updateFieldValue(selectionStart - 1);
     }
 
     fixCursorPosition(forceToEndPosition?: boolean): void {
-        let currentCursorPosition = this.inputSelection.selectionStart;
+        const currentCursorPosition = this.inputSelection.selectionStart;
 
         //if the current cursor position is after the number end position, it is moved to the end of the number, ignoring the prefix or suffix. this behavior can be forced with forceToEndPosition flag
         if (currentCursorPosition > this.getRawValueWithoutSuffixEndPosition() || forceToEndPosition) {
@@ -103,7 +107,7 @@ export class InputService {
     }
 
     removeNumber(keyCode: number): void {
-        let { decimal, thousands } = this.options;
+        const { decimal, thousands } = this.options;
         let selectionEnd = this.inputSelection.selectionEnd;
         let selectionStart = this.inputSelection.selectionStart;
 
@@ -148,13 +152,13 @@ export class InputService {
     }
 
     updateFieldValue(selectionStart?: number): void {
-        let newRawValue = this.applyMask(false, this.rawValue || "");
+        const newRawValue = this.applyMask(false, this.rawValue || "");
         selectionStart = selectionStart == undefined ? this.rawValue.length : selectionStart;
         this.inputManager.updateValueAndCursor(newRawValue, this.rawValue.length, selectionStart);
     }
 
-    updateOptions(options: any): void {
-        let value: number = this.value;
+    updateOptions(options: CurrencyMaskConfig): void {
+        const value: number = this.value;
         this.options = options;
         this.value = value;
     }
@@ -163,7 +167,7 @@ export class InputService {
         return this.inputManager.canInputMoreNumbers;
     }
 
-    get inputSelection(): any {
+    get inputSelection(): InputSelection {
         return this.inputManager.inputSelection;
     }
 

@@ -1,7 +1,8 @@
 {
     "name": "ng2-currency-mask",
-    "version": "13.0.3",
+    "version": "22.0.0",
     "description": "A very simple currency mask directive that allows using a number attribute with the ngModel.",
+    "private": true,
     "repository": {
         "type": "git",
         "url": "git+https://github.com/cesarrew/ng2-currency-mask.git"
@@ -20,45 +21,41 @@
         "url": "https://github.com/cesarrew/ng2-currency-mask/issues"
     },
     "homepage": "https://github.com/cesarrew/ng2-currency-mask",
+    "engines": {
+        "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+    },
     "scripts": {
-        "build": "ng build",
+        "build": "ng build ng2-currency-mask",
         "lint": "ng lint",
         "ng": "ng",
-        "start": "ng serve",
-        "watch": "ng build --watch --configuration development"
+        "start": "ng serve library-test",
+        "test": "ng test ng2-currency-mask --watch=false",
+        "watch": "ng build ng2-currency-mask --watch --configuration development"
     },
     "dependencies": {
-        "@angular/animations": "~13.1.0",
-        "@angular/cdk": "~13.1.1",
-        "@angular/common": "~13.1.0",
-        "@angular/compiler": "~13.1.0",
-        "@angular/core": "~13.1.0",
-        "@angular/forms": "~13.1.0",
-        "@angular/material": "~13.1.1",
-        "@angular/platform-browser": "~13.1.0",
-        "@angular/platform-browser-dynamic": "~13.1.0",
-        "@angular/router": "~13.1.0",
-        "rxjs": "~7.4.0",
-        "tslib": "^2.3.0",
-        "zone.js": "~0.11.4"
+        "@angular/cdk": "^22.3.3",
+        "@angular/common": "^22.3.3",
+        "@angular/compiler": "^22.3.3",
+        "@angular/core": "^22.3.3",
+        "@angular/forms": "^22.3.3",
+        "@angular/material": "^22.3.3",
+        "@angular/platform-browser": "^22.3.3",
+        "rxjs": "~7.8.0",
+        "tslib": "^2.3.0"
     },
     "devDependencies": {
-        "@angular-devkit/build-angular": "~13.1.2",
-        "@angular-eslint/builder": "13.0.1",
-        "@angular-eslint/eslint-plugin": "13.0.1",
-        "@angular-eslint/eslint-plugin-template": "13.0.1",
-        "@angular-eslint/schematics": "13.0.1",
-        "@angular-eslint/template-parser": "13.0.1",
-        "@angular/cli": "~13.1.2",
-        "@angular/compiler-cli": "~13.1.0",
-        "@types/node": "^12.11.1",
-        "@typescript-eslint/eslint-plugin": "5.8.0",
-        "@typescript-eslint/parser": "5.8.0",
-        "eslint": "8.5.0",
-        "eslint-config-prettier": "8.3.0",
-        "eslint-plugin-prettier": "4.0.0",
-        "ng-packagr": "^13.0.0",
-        "prettier": "2.5.1",
-        "typescript": "~4.5.2"
+        "@angular/build": "^22.3.1",
+        "@angular/cli": "^22.3.1",
+        "@angular/compiler-cli": "^22.3.3",
+        "@eslint/js": "^10.0.0",
+        "angular-eslint": "^22.8.0",
+        "eslint": "^10.0.0",
+        "eslint-config-prettier": "^10.0.0",
+        "eslint-plugin-prettier": "^5.0.0",
+        "jsdom": "^31.0.0",
+        "prettier": "^3.10.0",
+        "typescript": "~6.0.2",
+        "typescript-eslint": "^8.75.0",
+        "vitest": "^5.0.0"
     }
 }
