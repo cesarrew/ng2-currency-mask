@@ -46,7 +46,7 @@ Input handling is split into layers, each wrapping the next:
 There are two separate input pipelines, chosen by `isChromeAndroid()` (user agent sniffing) because Chrome on Android does not report usable key codes:
 
 - Elsewhere: `keydown` (backspace/delete), `keypress` (characters and sign), `keyup`, `cut`, `paste`. `preventDefault()` is called and the value is rewritten by hand.
-- Chrome on Android: only `input` (plus `click` and `blur`). `handleInput` diffs the DOM value against `storedRawValue` (the last value written through the `InputManager.rawValue` setter) to work out which key was pressed.
+- Chrome on Android: only `input` (plus `click` and `blur`). the browser edits the field and `InputService.applyNativeEdit` masks the result again, using `inputType` and `storedRawValue` (the last value written through the `InputManager.rawValue` setter) to treat the deletion of a separator or of a zero value. Typing, deleting over a selection, cutting and pasting all go through it. A click without selection sends the cursor to the end.
 
 Apps may be zoneless: a model change made outside an event handler (the `cut`/`paste` timeouts) relies on the `markForCheck()` in `registerOnChange`.
 

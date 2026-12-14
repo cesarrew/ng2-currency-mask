@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { copyToClipboard, focusAtEnd, isChromeAndroid, openDemo, selectAll } from "../../fixtures/shared/demo.fixture";
+import { copyToClipboard, focusAtEnd, openDemo, selectAll } from "../../fixtures/shared/demo.fixture";
 
 test.describe("Restrictions", () => {
     test.beforeEach(async ({ page }) => {
@@ -60,9 +60,7 @@ test.describe("Restrictions", () => {
             await expect(page.locator("#outMaxLength")).toHaveText("123.45");
         });
 
-        test("should still replace a selected value", async ({ page, userAgent }) => {
-            test.fail(isChromeAndroid(userAgent), "Known limitation: Chrome on Android rejects edits over a selection.");
-
+        test("should still replace a selected value", async ({ page }) => {
             await selectAll(page.locator("#iptMaxLength"));
             await page.keyboard.type("6");
 

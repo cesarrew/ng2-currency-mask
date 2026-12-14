@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { isChromeAndroid, openDemo, select, selectionStart } from "../../fixtures/shared/demo.fixture";
+import { openDemo, select, selectionStart } from "../../fixtures/shared/demo.fixture";
 
 test.describe("Cursor", () => {
     test.beforeEach(async ({ page }) => {
@@ -43,17 +43,9 @@ test.describe("Cursor", () => {
             await page.keyboard.type("9");
         });
 
-        test("should insert the digit at the cursor", async ({ page, userAgent }) => {
-            test.skip(isChromeAndroid(userAgent), "Chrome on Android only accepts edits at the end.");
-
+        test("should insert the digit at the cursor", async ({ page }) => {
             await expect(page.locator("#iptDynamic")).toHaveValue("$ 19,234.56");
             await expect.poll(() => selectionStart(page.locator("#iptDynamic"))).toBe("$ 19,".length);
-        });
-
-        test("should not change the value on Chrome for Android", async ({ page, userAgent }) => {
-            test.skip(!isChromeAndroid(userAgent), "Specific to Chrome on Android.");
-
-            await expect(page.locator("#iptDynamic")).toHaveValue("$ 1,234.56");
         });
     });
 });

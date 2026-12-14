@@ -5,11 +5,6 @@ export async function openDemo(page: Page): Promise<void> {
     await page.locator("#iptNgModel").waitFor();
 }
 
-/** Chrome on Android goes through the `input` event pipeline of the directive. */
-export function isChromeAndroid(userAgent: string): boolean {
-    return /chrome/i.test(userAgent) && /android/i.test(userAgent);
-}
-
 /** Focuses the field and places the caret, or a selection, without depending on where a click lands. */
 export async function select(field: Locator, start: number, end = start): Promise<void> {
     await field.evaluate(

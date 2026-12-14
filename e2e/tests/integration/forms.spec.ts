@@ -85,8 +85,6 @@ test.describe("Forms Integration", () => {
     });
 
     test.describe("when editing a field without a forms binding", () => {
-        test.fail(true, "Known bug: without a forms binding, typing and blurring call callbacks that were never registered.");
-
         test("should mask the typed value without errors", async ({ page }) => {
             const errors: string[] = [];
             page.on("pageerror", (error) => errors.push(error.message));
